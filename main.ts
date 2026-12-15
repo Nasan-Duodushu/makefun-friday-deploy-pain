@@ -1,15 +1,22 @@
-// Friday deploys: calendar management, relocated to the incident channel.
-import * as fs from "node:fs";
+// A 4:58 p.m. Friday ship, retold as a one-person fire service.
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 
-function fridayLine(): string {
-  const venue = "the incident channel";
-  return `Deploying on Friday is just moving your weekend plans into ${venue}.`;
+const beats: readonly string[] = [
+  "I deployed at 4:58 on Friday",
+  "then spent the whole weekend as the fire department",
+  "for one candle I had lit myself.",
+];
+
+function assemble(parts: readonly string[]): string {
+  const sentence = parts.join(" ").replace(/\s+/g, " ").trim();
+  if (sentence.includes("\n")) throw new Error("entry must stay on one line");
+  if (sentence.length > 140) throw new Error(`entry is ${sentence.length} chars, cap is 140`);
+  return sentence;
 }
 
-const line = fridayLine();
-if (line.length > 140) throw new Error(`line is ${line.length} chars, cap is 140`);
-
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-fs.mkdirSync(out, { recursive: true });
-fs.writeFileSync(`${out}/entry.txt`, line + "\n", "utf8");
-console.log(`friday line: ${line.length} chars`);
+const entry = assemble(beats);
+const destination = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+await mkdir(destination, { recursive: true });
+await writeFile(join(destination, "entry.txt"), `${entry}\n`, "utf8");
+console.log(`wrote ${entry.length}-character Friday line`);
